@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Trolley — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin:0;
+    font-family:'Montserrat', sans-serif;
+    background: linear-gradient(135deg,#eef2ff,#ffffff);
+    color:#2d3a65;
+}
+
+/* LOGIN PAGE WITH BACKGROUND IMAGE */
+#loginPage {
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    text-align:center;
+    background-image: url("images/bg.jpeg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    position: relative;
+}
+#loginPage::before {
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.45);
+    z-index:0;
+}
+#loginPage * {
+    position:relative;
+    z-index:1;
+    color:black;
+}
+
+#loginPage input {
+    padding:12px;
+    border-radius:15px;
+    border:1px solid #fff;
+    margin:10px 0;
+    width:250px;
+    font-size:16px;
+}
+#loginPage button {
+    padding:12px 25px;
+    border:none;
+    border-radius:20px;
+    background: linear-gradient(135deg,#4e6bff,#6b8cff);
+    color:white;
+    font-weight:700;
+    cursor:pointer;
+    font-size:16px;
+    transition:0.3s;
+}
+#loginPage button:hover {
+    background: linear-gradient(135deg,#6b8cff,#4e6bff);
+}
+
+/* Dashboard */
+#dashboard {
+    display:none;
+    height:100vh;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+}
+.nav {
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    flex-wrap:wrap;
+}
+.tab {
+    padding:25px 40px;
+    border-radius:25px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:24px;
+    color:white;
+    transition:0.3s;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background: linear-gradient(135deg,#4e6bff,#6b8cff);
+    box-shadow:0 6px 20px rgba(0,0,0,0.2);
+}
+.tab:hover { transform:scale(1.05); }
+.active { box-shadow:0 0 25px #4e6bff; transform:scale(1.1); }
+
+/* Sections */
+section {
+    display:none;
+    padding:30px 40px;
+    border-radius:20px;
+    margin:20px auto;
+    max-width:900px;
+    background:rgba(255,255,255,0.95);
+    box-shadow:0 6px 20px rgba(0,0,0,0.1);
+}
+
+/* Product Cards */
+.product-list {
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+    justify-content:center;
+    margin-top:20px;
+}
+.product-card {
+    background:#ffffff;
+    width:160px;
+    border-radius:20px;
+    box-shadow:0 6px 15px rgba(0,0,0,0.1);
+    text-align:center;
+    padding:15px;
+    position:relative;
+}
+.product-card img { width:100px; border-radius:15px; }
+.discount-badge {
+    position:absolute;
+    top:8px; right:8px;
+    background:#FF5733;
+    color:white;
+    padding:3px 6px;
+    font-size:12px;
+    font-weight:700;
+    border-radius:8px;
+}
+
+/* Credit Points Card */
+.credit-card {
+    background: linear-gradient(135deg,#4e6bff,#6b8cff);
+    color:white;
+    text-align:center;
+    padding:35px;
+    border-radius:25px;
+    width:260px;
+    font-size:24px;
+    font-weight:700;
+    margin:20px auto;
+}
+
+/* Supermarket Map */
+.search-area { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+.search-area input { padding:12px; border-radius:15px; border:1px solid #aaa; width:220px; outline:none; }
+.search-area button { padding:12px 25px; border:none; border-radius:15px; background:#4e6bff; color:white; font-weight:700; cursor:pointer; }
+#map-area { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; margin-top:25px; }
+.rack-box {
+    width:180px;
+    height:130px;
+    background:#f8faff;
+    border-radius:20px;
+    box-shadow:0 6px 15px rgba(0,0,0,0.1);
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; font-weight:600; color:#374785;
+    flex-direction:column; text-align:center; transition:0.3s;
+    position:relative;
+}
+.rack-box.highlight {
+    background:#ffe6b3;
+    box-shadow:0 0 20px #ffbf00;
+    transform:scale(1.05);
+}
+#result { margin-top:15px; font-size:18px; font-weight:600; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- Login Page -->
+<div id="loginPage">
+    <h2 style="color:#444(34, 140, 232)">Welcome to Smart Trolley</h2>
+    <input type="text" id="username" placeholder="Enter your name">
+    <button onclick="login()">Continue</button>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+    <div class="nav">
+        <div class="tab" onclick="openTab(0)">🛒 My Cart</div>
+        <div class="tab" onclick="openTab(1)">🏷️ Discounts</div>
+        <div class="tab" onclick="openTab(2)">⭐ Credit Points</div>
+        <div class="tab" onclick="openTab(3)">🗺️ Supermarket Map</div>
+        <div class="tab" onclick="openTab(4)">📦 Purchased Products</div>
+    </div>
+
+    <!-- Purchased Products -->
+    <section id="purchasedProducts">
+        <h2 style="text-align:center;">Your Shopping Cart</h2>
+        <div class="product-list" id="cartProducts"></div>
+        <div style="text-align:center; margin-top:20px; font-size:20px;">
+            Total Bill: ₹<span id="totalBill">0</span>
+        </div>
+    </section>
+
+    <!-- Discounts -->
+    <section id="discounts">
+        <h2 style="text-align:center;">Today's Discounts</h2>
+
+        <div class="product-list">
+
+            <!-- Bingo -->
+            <div class="product-card">
+                <img src="images/lays.jpeg">
+                <p>Bingo</p>
+                <p><s>₹20</s> <strong>₹35</strong></p>
+            </div>
+
+            <!-- Nabatti -->
+            <div class="product-card">
+                <img src="images/nabati.jpeg">
+                <p>Nabatti</p>
+                <p><s>₹40</s> <strong>₹30</strong></p>
+            </div>
+
+            <!-- pancake maker -->
+            <div class="product-card">
+                <img src="images/pancake.jpeg">
+                <p>Pancake Maker</p>
+                <p><s>₹1500</s> <strong>₹999</strong></p>
+            </div>
+
+            <!-- Iron Box -->
+            <div class="product-card">
+                <img src="images/ironbox.jpeg">
+                <p>Iron Box</p>
+                <p><s>₹1200</s> <strong>₹850</strong></p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Credit Points -->
+    <section id="creditPointsSection">
+        <h2 style="text-align:center;">Your Credit Points</h2>
+        <div class="credit-card" id="creditPoints">💰 0 Points</div>
+    </section>
+
+    <!-- Supermarket Map -->
+    <section id="mapSection">
+        <h2 style="text-align:center;">Supermarket Map</h2>
+        <div class="search-area">
+            <input id="productSearch" placeholder="Search product...">
+            <button id="searchBtn">Find</button>
+        </div>
+        <div id="result"></div>
+        <div id="map-area">
+            <div class="rack-box" id="rack1">Rack 1<br>Snacks</div>
+            <div class="rack-box" id="rack2">Rack 2<br>Drinks</div>
+            <div class="rack-box" id="rack3">Rack 3<br>Personal Care</div>
+            <div class="rack-box" id="rack4">Rack 4<br>Household</div>
+            <div class="rack-box" id="rack5">Rack 5<br>Chips & Snacks</div>
+            <div class="rack-box" id="rack6">Rack 6<br>Accessories</div>
+        </div>
+    </section>
+
+    <!-- Scanned Products -->
+    <section id="scannedProducts">
+        <h2 style="text-align:center;">Scanned Items</h2>
+        <ul id="scannedList" style="font-size:20px; list-style:none; padding:0;"></ul>
+
+        <h3 style="text-align:center; margin-top:20px;">
+            Total Bill: ₹<span id="scanTotal">0</span>
+        </h3>
+
+        <p style="text-align:center; font-size:18px; color:#444;">Press ENTER to scan next item</p>
+    </section>
+
+</div>
+
+<script>
+/* Login */
+function login(){
+    const name=document.getElementById("username").value.trim();
+    if(!name){ alert("Enter your name"); return; }
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("dashboard").style.display="flex";
+}
+
+/* Tabs */
+function openTab(index){
+    const tabs=document.querySelectorAll('.tab');
+    const sections=document.querySelectorAll('section');
+
+    tabs.forEach(t=>t.classList.remove('active'));
+    tabs[index].classList.add('active');
+
+    sections.forEach(s=>s.style.display='none');
+    sections[index].style.display='block';
+}
+
+/* Products & Credit */
+const products=[
+    {name:"Lays",price:50,discount:35},
+    {name:"Nabatti",price:40,discount:30},
+    {name:"UNO",price:250,discount:200},  // updated
+    {name:"Vim",price:60,discount:45},        // updated
+    {name:"ABC Malt", price:120},
+    {name:"Potatoz", price:40},
+    {name:"Pears Soap", price:60}
+];
+
+const cartProductsDiv=document.getElementById("cartProducts");
+let cart={},creditPoints=0;
+
+function updateTotal(){
+    let total=0;
+    creditPoints=0;
+    for(let p in cart){
+        const prod=products.find(pr=>pr.name===p);
+        total+=cart[p]*(prod.discount||prod.price);
+        creditPoints+=cart[p]*1;
+    }
+    if(total>500) creditPoints+=10;
+    document.getElementById("totalBill").innerText=total;
+    document.getElementById("creditPoints").innerText=`💰 ${creditPoints} Points`;
+}
+
+products.forEach(prod=>{
+    cart[prod.name]=0;
+    const card=document.createElement("div");
+    card.className="product-card";
+    card.innerHTML=`
+        ${prod.discount?`<div class="discount-badge">-${Math.round((1-prod.discount/prod.price)*100)}%</div>`:""}
+        <p>${prod.name}</p>
+        <p>₹${prod.discount||prod.price}</p>
+        <div style="display:flex;justify-content:center;gap:10px;margin-top:10px;">
+            <button onclick="changeQty('${prod.name}',-1)">-</button>
+            <span id="qty-${prod.name}">0</span>
+            <button onclick="changeQty('${prod.name}',1)">+</button>
+        </div>
+    `;
+    cartProductsDiv.appendChild(card);
+});
+
+function changeQty(name,delta){
+    cart[name]+=delta;
+    if(cart[name]<0) cart[name]=0;
+    document.getElementById(`qty-${name}`).innerText=cart[name];
+    updateTotal();
+}
+
+/* Supermarket Map */
+const productLocation={
+    "snacks": {rack:"Rack 1", shelf:"Shelf 2 <span style='color:green;'>AVAILABLE : 3</span>"},
+    "lays": { rack: "Rack 5", shelf: "Shelf 4 <span style='color:green;'>AVAILABLE : 100</span>"},
+    "nabatti": {rack:"Rack 5", shelf:"Shelf 3 <span style='color:green;'>AVAILABLE : 10</span>"},
+    "pencils": {rack:"Rack 3", shelf:"Shelf 2 <span style='color:green;'>AVAILABLE : 100</span>"},
+    "slice": {rack:"Rack 2", shelf:"Shelf 1 <span style='color:green;'>AVAILABLE : 7</span>"},
+    "abc malt": {rack:"Rack 4", shelf:"Shelf 2 <span style='color:green;'>AVAILABLE : 5</span>"},
+    "potatoz": {rack:"Rack 5", shelf:"Shelf 5 <span style='color:red;'>STOCK EMPTY</span>"},
+    "pears": {rack:"Rack 3", shelf:"Shelf 1 <span style='color:green;'>AVAILABLE : 10</span>"}
+};
+document.getElementById("searchBtn").onclick=function(){
+    let query=document.getElementById("productSearch").value.toLowerCase();
+    let result=document.getElementById("result");
+    document.querySelectorAll('.rack-box').forEach(r=>r.classList.remove('highlight'));
+    if(productLocation[query]){
+        let rackId=productLocation[query].rack.replace(/\s+/g,'').toLowerCase();
+        let rackBox=document.getElementById(rackId);
+        if(rackBox) rackBox.classList.add('highlight');
+        result.innerHTML=`<span style='color:#2d3a65;'>Product located ✔️</span><br>
+        <strong>Rack:</strong> ${productLocation[query].rack}<br>
+        <strong>Shelf:</strong> ${productLocation[query].shelf}`;
+    }else{
+        result.innerHTML=`<span style='color:red;'>Product not found ❌</span>`;
+    }
+};
+
+/* Default Scanned Items */
+const scannedQueue=["Nabatti","Lays","Pencils","Vim","ABC Malt","Potatoz","Pears Soap"];
+let scanTotal=0;
+
+document.addEventListener("keydown",function(event){
+    if(event.key==="Enter"){
+        scanNextItem();
+    }
+});
+
+function scanNextItem(){
+    if(scannedQueue.length===0){
+        alert("All default items scanned!");
+        return;
+    }
+    let item=scannedQueue.shift();
+    let prod=products.find(p=>p.name.toLowerCase()===item.toLowerCase());
+    let scannedList=document.getElementById("scannedList");
+
+    scannedList.innerHTML+=`<li>✔️ ${item} — ₹${prod.discount||prod.price}</li>`;
+    scanTotal+=prod.discount||prod.price;
+    document.getElementById("scanTotal").innerText=scanTotal;
+}
+</script>
+
+</body>
+</html>
